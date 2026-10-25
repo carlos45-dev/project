@@ -4,13 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.Listing
 import com.example.project.ui.components.ListingCard
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 
 @Composable
 fun WishlistsScreen(
@@ -40,7 +39,7 @@ fun WishlistsScreen(
     onWishlistToggle: (String) -> Unit,
     onListingClick: (Listing) -> Unit,
     onExploreClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val wishlistedListings = listings.filter { wishlistIds.contains(it.id) }
 
@@ -48,6 +47,7 @@ fun WishlistsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
             .padding(top = 16.dp)
     ) {
         // Title Header
@@ -55,7 +55,7 @@ fun WishlistsScreen(
             text = "Wishlists",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = AirbnbDarkText,
+            color = AlendoDarkText,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
         )
 
@@ -80,7 +80,7 @@ fun WishlistsScreen(
                     text = "Your wishlist is empty",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -88,7 +88,7 @@ fun WishlistsScreen(
                 Text(
                     text = "As you search, tap the heart icon on any listing to save your favorite stays here.",
                     fontSize = 14.sp,
-                    color = AirbnbGrayText,
+                    color = AlendoGrayText,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
 
@@ -96,7 +96,7 @@ fun WishlistsScreen(
 
                 Button(
                     onClick = onExploreClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = AirbnbDarkText),
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoDarkText),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -119,7 +119,7 @@ fun WishlistsScreen(
                         text = "${wishlistedListings.size} saved stay${if (wishlistedListings.size > 1) "s" else ""}",
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
-                        color = AirbnbGrayText
+                        color = AlendoGrayText
                     )
                 }
 

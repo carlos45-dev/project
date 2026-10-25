@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -34,8 +35,8 @@ import com.example.project.model.Listing
 import com.example.project.ui.components.AirbnbSearchBar
 import com.example.project.ui.components.CategoryRow
 import com.example.project.ui.components.ListingCard
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
 
 @Composable
 fun ExploreScreen(
@@ -48,7 +49,7 @@ fun ExploreScreen(
     onFilterClick: () -> Unit,
     onWishlistToggle: (String) -> Unit,
     onListingClick: (Listing) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val lilongweListings = listings.filter { it.district.equals("Lilongwe", ignoreCase = true) }
     val lakeListings = listings.filter { it.district.equals("Mangochi", ignoreCase = true) || it.district.equals("Nkhata Bay", ignoreCase = true) }
@@ -67,6 +68,7 @@ fun ExploreScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
     ) {
         // Top Search Bar
         AirbnbSearchBar(
@@ -98,7 +100,7 @@ fun ExploreScreen(
                             text = "${searchFilteredListings.size} stays found in Malawi",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = AirbnbDarkText
+                            color = AlendoDarkText
                         )
                     }
 
@@ -197,7 +199,7 @@ fun ExploreScreen(
 fun SectionHeader(
     title: String,
     subtitle: String,
-    onArrowClick: () -> Unit = {}
+    onArrowClick: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -211,13 +213,13 @@ fun SectionHeader(
                 text = title,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = AirbnbDarkText
+                color = AlendoDarkText
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 fontSize = 13.sp,
-                color = AirbnbGrayText
+                color = AlendoGrayText
             )
         }
 
@@ -231,7 +233,7 @@ fun SectionHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = "View More",
-                tint = AirbnbDarkText,
+                tint = AlendoDarkText,
                 modifier = Modifier.size(16.dp)
             )
         }
@@ -250,20 +252,20 @@ fun EmptyState() {
         Icon(
             imageVector = Icons.Default.Info,
             contentDescription = null,
-            tint = AirbnbGrayText,
+            tint = AlendoGrayText,
             modifier = Modifier.padding(bottom = 12.dp)
         )
         Text(
             text = "No stays found in Malawi",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = AirbnbDarkText
+            color = AlendoDarkText
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = "Try searching for a different destination like Lilongwe or Mangochi.",
             fontSize = 13.sp,
-            color = AirbnbGrayText
+            color = AlendoGrayText
         )
     }
 }

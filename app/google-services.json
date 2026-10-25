@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "168926007928",
+    "project_id": "alendohome",
+    "storage_bucket": "alendohome.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:168926007928:android:236e1b6d2c4f0e8cfa538d",
+        "android_client_info": {
+          "package_name": "com.example.project"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "168926007928-4oul8uvt0rv69jms81vjhgu7mtvbl0gj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNn032w5gjwVYG7PqcLHzdiaeFtN0X6Xc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "168926007928-4oul8uvt0rv69jms81vjhgu7mtvbl0gj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

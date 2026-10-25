@@ -1,7 +1,7 @@
 package com.example.project.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.Listing
 import com.example.project.model.AirbnbSampleData
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 import com.example.project.ui.theme.ProjectTheme
 import java.text.NumberFormat
 import java.util.Locale
@@ -53,7 +54,7 @@ fun ListingCard(
     isWishlisted: Boolean,
     onWishlistToggle: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val formattedPrice = NumberFormat.getNumberInstance(Locale.US).format(listing.pricePerNight)
 
@@ -69,8 +70,8 @@ fun ListingCard(
                 .aspectRatio(1.15f)
                 .clip(RoundedCornerShape(20.dp))
         ) {
-            Image(
-                painter = painterResource(id = listing.imageRes),
+            AsyncImage(
+                model = listing.imageUriString ?: listing.imageRes,
                 contentDescription = listing.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -78,7 +79,7 @@ fun ListingCard(
 
             // Wishlist Heart Icon top-right
             val heartColor by animateColorAsState(
-                if (isWishlisted) AirbnbRed else Color.White,
+                if (isWishlisted) AlendoBlue else Color.White,
                 label = "heartColor"
             )
 
@@ -88,18 +89,24 @@ fun ListingCard(
                     .align(Alignment.TopEnd)
                     .padding(4.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .background(Color.Black.copy(alpha = 0.35f), CircleShape),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    shape = CircleShape,
+                    color = Color.White.copy(alpha = 0.85f),
+                    shadowElevation = 4.dp,
+                    border = BorderStroke(1.dp, Color.White),
+                    modifier = Modifier.size(36.dp)
                 ) {
-                    Icon(
-                        imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Wishlist",
-                        tint = heartColor,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Icon(
+                            imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "Wishlist",
+                            tint = heartColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
         }
@@ -111,7 +118,7 @@ fun ListingCard(
             text = listing.title,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
-            color = AirbnbDarkText,
+            color = AlendoDarkText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -127,7 +134,7 @@ fun ListingCard(
             Text(
                 text = "MWK $formattedPrice for 2 nights",
                 fontSize = 12.sp,
-                color = AirbnbGrayText,
+                color = AlendoGrayText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
@@ -140,15 +147,15 @@ fun ListingCard(
                 Icon(
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = AirbnbDarkText,
+                    tint = AlendoDarkText,
                     modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(2.dp))
                 Text(
-                    text = "${listing.rating}",
+                    text = listing.rating.toString(),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
             }
         }

@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.AirbnbCategory
 import com.example.project.model.AirbnbSampleData
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
 import com.example.project.ui.theme.ProjectTheme
 
 @Composable
@@ -39,7 +39,7 @@ fun AirbnbSearchBar(
     searchQuery: String,
     onSearchBarClick: () -> Unit,
     onFilterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
@@ -67,7 +67,7 @@ fun AirbnbSearchBar(
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Search",
-                tint = AirbnbDarkText,
+                tint = AlendoDarkText,
                 modifier = Modifier.size(22.dp)
             )
 
@@ -77,7 +77,7 @@ fun AirbnbSearchBar(
                 text = if (searchQuery.isBlank()) "Start your search" else searchQuery,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = AirbnbDarkText
+                color = AlendoDarkText
             )
         }
     }
@@ -88,7 +88,7 @@ fun CategoryRow(
     selectedCategoryId: String,
     onCategorySelected: (String) -> Unit,
     categories: List<AirbnbCategory> = AirbnbSampleData.categories,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val filters = listOf(
         "all" to "All",
@@ -121,9 +121,9 @@ fun CategoryRow(
                         FontWeight.Normal
                     },
                     color = if (isSelected) {
-                        AirbnbDarkText
+                        AlendoDarkText
                     } else {
-                        AirbnbGrayText
+                        AlendoGrayText
                     }
                 )
 
@@ -135,7 +135,7 @@ fun CategoryRow(
                         .height(2.dp)
                         .background(
                             color = if (isSelected) {
-                                AirbnbDarkText
+                                AlendoDarkText
                             } else {
                                 Color.Transparent
                             },

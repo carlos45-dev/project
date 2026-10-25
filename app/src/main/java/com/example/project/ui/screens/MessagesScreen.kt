@@ -1,7 +1,6 @@
 package com.example.project.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,14 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.ChatMessage
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 
 @Composable
 fun MessagesScreen(
     messages: List<ChatMessage>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var selectedChat by remember { mutableStateOf<ChatMessage?>(null) }
     var replyText by remember { mutableStateOf("") }
@@ -68,7 +66,7 @@ fun MessagesScreen(
             text = "Messages",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = AirbnbDarkText,
+            color = AlendoDarkText,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
         )
 
@@ -111,12 +109,12 @@ fun MessagesScreen(
                                 text = msg.senderName,
                                 fontWeight = if (msg.unread) FontWeight.ExtraBold else FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = AirbnbDarkText
+                                color = AlendoDarkText
                             )
                             Text(
                                 text = msg.timestamp,
                                 fontSize = 12.sp,
-                                color = AirbnbGrayText
+                                color = AlendoGrayText
                             )
                         }
 
@@ -125,7 +123,7 @@ fun MessagesScreen(
                         Text(
                             text = msg.lastMessage,
                             fontSize = 13.sp,
-                            color = if (msg.unread) AirbnbDarkText else AirbnbGrayText,
+                            color = if (msg.unread) AlendoDarkText else AlendoGrayText,
                             fontWeight = if (msg.unread) FontWeight.SemiBold else FontWeight.Normal,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -137,7 +135,7 @@ fun MessagesScreen(
                         Box(
                             modifier = Modifier
                                 .size(10.dp)
-                                .background(AirbnbRed, CircleShape)
+                                .background(AlendoBlue, CircleShape)
                         )
                     }
                 }
@@ -160,7 +158,7 @@ fun MessagesScreen(
                     Text(
                         text = chat.senderName,
                         fontWeight = FontWeight.Bold,
-                        color = AirbnbDarkText
+                        color = AlendoDarkText
                     )
                     IconButton(onClick = { selectedChat = null }) {
                         Icon(imageVector = Icons.Default.Close, contentDescription = "Close")
@@ -178,7 +176,7 @@ fun MessagesScreen(
                         Text(
                             text = chat.lastMessage,
                             fontSize = 13.sp,
-                            color = AirbnbDarkText
+                            color = AlendoDarkText
                         )
                     }
 
@@ -187,11 +185,11 @@ fun MessagesScreen(
                     OutlinedTextField(
                         value = replyText,
                         onValueChange = { replyText = it },
-                        placeholder = { Text("Write a message...", color = AirbnbGrayText) },
+                        placeholder = { Text("Write a message...", color = AlendoGrayText) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AirbnbRed,
+                            focusedBorderColor = AlendoBlue,
                             unfocusedBorderColor = Color(0xFFDDDDDD)
                         )
                     )
@@ -203,7 +201,7 @@ fun MessagesScreen(
                         replyText = ""
                         selectedChat = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AirbnbRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Icon(

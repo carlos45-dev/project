@@ -38,7 +38,8 @@ data class Listing(
     val amenities: List<String>,
     @DrawableRes val imageRes: Int,
     val imageSubtitle: String = "Lake & Mountain Views",
-    val district: String = "Lilongwe"
+    val district: String = "Lilongwe",
+    val imageUriString: String? = null
 )
 
 data class TripReservation(
@@ -268,12 +269,12 @@ object AirbnbSampleData {
             senderName = "Chifundo (Host)",
             lastMessage = "Muli Bwanji Carlos! We're excited to host you in Area 10 next week. Let us know if you need transport from Kamuzu International Airport!",
             timestamp = "10:42 AM",
-            avatarColor = Color(0xFFFF385C),
+            avatarColor = Color(0xFF0066CC),
             unread = true
         ),
         ChatMessage(
             id = "m2",
-            senderName = "Airbnb Malawi Support",
+            senderName = "alendoHome Malawi Support",
             lastMessage = "Your reservation for Cape Maclear Lakeside Cottage is officially confirmed. Enjoy your stay in Mangochi!",
             timestamp = "Yesterday",
             avatarColor = Color(0xFF2196F3),

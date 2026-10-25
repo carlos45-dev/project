@@ -1,6 +1,5 @@
 package com.example.project.ui.screens
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,14 +33,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.TripReservation
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -48,19 +48,20 @@ import java.util.Locale
 fun TripsScreen(
     trips: List<TripReservation>,
     onExploreClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
             .padding(top = 16.dp)
     ) {
         Text(
             text = "Trips",
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = AirbnbDarkText,
+            color = AlendoDarkText,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
         )
 
@@ -85,7 +86,7 @@ fun TripsScreen(
                     text = "No trips booked... yet!",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -93,14 +94,14 @@ fun TripsScreen(
                 Text(
                     text = "Time to dust off your bags and start planning your next getaway in Malawi.",
                     fontSize = 14.sp,
-                    color = AirbnbGrayText
+                    color = AlendoGrayText
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
                     onClick = onExploreClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = AirbnbRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text("Start searching", color = Color.White, fontWeight = FontWeight.Bold)
@@ -117,7 +118,7 @@ fun TripsScreen(
                         text = "Upcoming reservations",
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp,
-                        color = AirbnbDarkText
+                        color = AlendoDarkText
                     )
                 }
 
@@ -135,8 +136,8 @@ fun TripsScreen(
                                     .fillMaxWidth()
                                     .height(140.dp)
                             ) {
-                                Image(
-                                    painter = painterResource(id = trip.imageRes),
+                                AsyncImage(
+                                    model = trip.imageRes,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
@@ -197,13 +198,13 @@ fun TripsScreen(
                                         Text(
                                             text = "Dates",
                                             fontSize = 12.sp,
-                                            color = AirbnbGrayText
+                                            color = AlendoGrayText
                                         )
                                         Text(
                                             text = trip.dates,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp,
-                                            color = AirbnbDarkText
+                                            color = AlendoDarkText
                                         )
                                     }
 
@@ -211,13 +212,13 @@ fun TripsScreen(
                                         Text(
                                             text = "Total paid",
                                             fontSize = 12.sp,
-                                            color = AirbnbGrayText
+                                            color = AlendoGrayText
                                         )
                                         Text(
                                             text = "MWK ${NumberFormat.getNumberInstance(Locale.US).format(trip.pricePaid)}",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp,
-                                            color = AirbnbDarkText
+                                            color = AlendoDarkText
                                         )
                                     }
                                 }
@@ -231,7 +232,7 @@ fun TripsScreen(
                                     Button(
                                         onClick = { },
                                         modifier = Modifier.weight(1f),
-                                        colors = ButtonDefaults.buttonColors(containerColor = AirbnbDarkText),
+                                        colors = ButtonDefaults.buttonColors(containerColor = AlendoDarkText),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Text("Get Directions", fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -242,7 +243,7 @@ fun TripsScreen(
                                         modifier = Modifier.weight(1f),
                                         shape = RoundedCornerShape(10.dp)
                                     ) {
-                                        Text("Message Host", fontSize = 12.sp, color = AirbnbDarkText, fontWeight = FontWeight.Bold)
+                                        Text("Message Host", fontSize = 12.sp, color = AlendoDarkText, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }

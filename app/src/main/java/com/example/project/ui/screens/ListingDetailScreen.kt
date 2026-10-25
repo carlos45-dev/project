@@ -1,8 +1,9 @@
 package com.example.project.ui.screens
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +29,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
@@ -35,8 +38,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,14 +52,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.project.model.Listing
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
+import com.example.project.ui.theme.AlendoBorderGray
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -64,9 +71,12 @@ fun ListingDetailScreen(
     isWishlisted: Boolean,
     onWishlistToggle: () -> Unit,
     onBackClick: () -> Unit,
-    onReserveConfirmed: (Listing) -> Unit
+    onReserveConfirmed: (Listing) -> Unit,
+    onReportListing: (title: String, complaint: String) -> Unit = { _, _ -> },
 ) {
-    var showReserveSuccessDialog by remember { mutableStateOf(false) }
+    var showReportDialog by remember { mutableStateOf(false) }
+    var complaintReason by remember { mutableStateOf("") }
+    var complaintSubmittedMessage by remember { mutableStateOf<String?>(null) }
 
     Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
         Column(
@@ -81,8 +91,8 @@ fun ListingDetailScreen(
                     .fillMaxWidth()
                     .aspectRatio(1.2f)
             ) {
-                Image(
-                    painter = painterResource(id = listing.imageRes),
+                AsyncImage(
+                    model = listing.imageUriString ?: listing.imageRes,
                     contentDescription = listing.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -92,6 +102,7 @@ fun ListingDetailScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(top = 16.dp, start = 12.dp, end = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -105,7 +116,7 @@ fun ListingDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = AirbnbDarkText
+                            tint = AlendoDarkText
                         )
                     }
 
@@ -119,7 +130,7 @@ fun ListingDetailScreen(
                             Icon(
                                 imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription = "Wishlist",
-                                tint = if (isWishlisted) AirbnbRed else AirbnbDarkText,
+                                tint = if (isWishlisted) AlendoBlue else AlendoDarkText,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -133,7 +144,7 @@ fun ListingDetailScreen(
                     text = listing.title,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
 
                 Spacer(modifier = Modifier.height(6.dp))
@@ -141,7 +152,7 @@ fun ListingDetailScreen(
                 Text(
                     text = "${listing.maxGuests} guests · ${listing.bedrooms} bedrooms · ${listing.beds} beds · ${listing.baths} baths",
                     fontSize = 14.sp,
-                    color = AirbnbGrayText
+                    color = AlendoGrayText
                 )
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -155,7 +166,7 @@ fun ListingDetailScreen(
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .background(AirbnbRed, CircleShape),
+                            .background(AlendoBlue, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -173,12 +184,12 @@ fun ListingDetailScreen(
                             text = "Hosted by ${listing.hostName}",
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
-                            color = AirbnbDarkText
+                            color = AlendoDarkText
                         )
                         Text(
                             text = "Superhost · ${listing.hostRating} ★ Rating",
                             fontSize = 13.sp,
-                            color = AirbnbGrayText
+                            color = AlendoGrayText
                         )
                     }
                 }
@@ -193,7 +204,7 @@ fun ListingDetailScreen(
                         Icon(
                             imageVector = Icons.Default.Home,
                             contentDescription = null,
-                            tint = AirbnbDarkText,
+                            tint = AlendoDarkText,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -202,12 +213,12 @@ fun ListingDetailScreen(
                                 text = "Entire home",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = AirbnbDarkText
+                                color = AlendoDarkText
                             )
                             Text(
                                 text = "You'll have the house to yourself.",
                                 fontSize = 13.sp,
-                                color = AirbnbGrayText
+                                color = AlendoGrayText
                             )
                         }
                     }
@@ -216,7 +227,7 @@ fun ListingDetailScreen(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = AirbnbDarkText,
+                            tint = AlendoDarkText,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -225,12 +236,12 @@ fun ListingDetailScreen(
                                 text = "Self check-in",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = AirbnbDarkText
+                                color = AlendoDarkText
                             )
                             Text(
                                 text = "Check yourself in with the keypad.",
                                 fontSize = 13.sp,
-                                color = AirbnbGrayText
+                                color = AlendoGrayText
                             )
                         }
                     }
@@ -239,7 +250,7 @@ fun ListingDetailScreen(
                         Icon(
                             imageVector = Icons.Default.LocationOn,
                             contentDescription = null,
-                            tint = AirbnbDarkText,
+                            tint = AlendoDarkText,
                             modifier = Modifier.size(24.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
@@ -248,12 +259,12 @@ fun ListingDetailScreen(
                                 text = "Great location",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = AirbnbDarkText
+                                color = AlendoDarkText
                             )
                             Text(
                                 text = "95% of recent guests gave the location a 5-star rating.",
                                 fontSize = 13.sp,
-                                color = AirbnbGrayText
+                                color = AlendoGrayText
                             )
                         }
                     }
@@ -268,13 +279,13 @@ fun ListingDetailScreen(
                     text = "About this space",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = listing.description,
                     fontSize = 14.sp,
-                    color = AirbnbDarkText,
+                    color = AlendoDarkText,
                     lineHeight = 20.sp
                 )
 
@@ -287,7 +298,7 @@ fun ListingDetailScreen(
                     text = "What this place offers",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -299,17 +310,54 @@ fun ListingDetailScreen(
                         Surface(
                             shape = RoundedCornerShape(20.dp),
                             color = Color(0xFFF7F7F7),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEEEEEE))
+                            border = BorderStroke(1.dp, Color(0xFFEEEEEE))
                         ) {
                             Text(
                                 text = amenity,
                                 fontSize = 13.sp,
-                                color = AirbnbDarkText,
+                                color = AlendoDarkText,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                             )
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+                HorizontalDivider(color = Color(0xFFEBEBEB))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Report / Submit Complaint Section
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showReportDialog = true }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Report",
+                        tint = AlendoGrayText,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Report this listing or submit a complaint",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AlendoDarkText
+                    )
+                }
+
+                if (complaintSubmittedMessage != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = complaintSubmittedMessage!!,
+                        fontSize = 13.sp,
+                        color = AlendoBlue,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
         }
@@ -338,18 +386,18 @@ fun ListingDetailScreen(
                             text = "MWK $formattedPrice",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 18.sp,
-                            color = AirbnbDarkText
+                            color = AlendoDarkText
                         )
                         Text(
                             text = " / night",
                             fontSize = 14.sp,
-                            color = AirbnbDarkText
+                            color = AlendoDarkText
                         )
                     }
                     Text(
                         text = listing.dates,
                         fontSize = 12.sp,
-                        color = AirbnbGrayText,
+                        color = AlendoGrayText,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -357,9 +405,8 @@ fun ListingDetailScreen(
                 Button(
                     onClick = {
                         onReserveConfirmed(listing)
-                        showReserveSuccessDialog = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AirbnbRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -375,30 +422,57 @@ fun ListingDetailScreen(
         }
     }
 
-    // Reservation Confirmation Dialog
-    if (showReserveSuccessDialog) {
+    // Submit Complaint Dialog
+    if (showReportDialog) {
         AlertDialog(
-            onDismissRequest = { showReserveSuccessDialog = false },
+            onDismissRequest = { showReportDialog = false },
             title = {
                 Text(
-                    text = "Reservation Confirmed! 🎉",
+                    text = "Submit Complaint / Report",
                     fontWeight = FontWeight.Bold,
-                    color = AirbnbDarkText
+                    fontSize = 18.sp,
+                    color = AlendoDarkText
                 )
             },
             text = {
-                Text(
-                    text = "Your booking for ${listing.title} in ${listing.location} (${listing.dates}) has been confirmed! You can view details under the 'Trips' tab.",
-                    fontSize = 14.sp,
-                    color = AirbnbDarkText
-                )
+                Column {
+                    Text(
+                        text = "Please describe any issue or complaint regarding '${listing.title}' or host ${listing.hostName}:",
+                        fontSize = 13.sp,
+                        color = AlendoGrayText
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = complaintReason,
+                        onValueChange = { complaintReason = it },
+                        placeholder = { Text("Details of your complaint...", fontSize = 13.sp) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AlendoBlue,
+                            unfocusedBorderColor = AlendoBorderGray
+                        )
+                    )
+                }
             },
             confirmButton = {
                 Button(
-                    onClick = { showReserveSuccessDialog = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = AirbnbRed)
+                    onClick = {
+                        if (complaintReason.isNotBlank()) {
+                            onReportListing(listing.title, complaintReason)
+                            complaintSubmittedMessage = "Complaint submitted for review."
+                            complaintReason = ""
+                            showReportDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue)
                 ) {
-                    Text("Awesome!", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Submit Complaint", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReportDialog = false }) {
+                    Text("Cancel", color = AlendoGrayText)
                 }
             }
         )

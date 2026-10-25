@@ -1,6 +1,5 @@
 package com.example.project.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,9 +44,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.project.ui.theme.AirbnbDarkText
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +55,7 @@ fun SearchFilterSheet(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onDismiss: () -> Unit,
-    onApply: () -> Unit
+    onApply: () -> Unit,
 ) {
     var guestCount by remember { mutableIntStateOf(1) }
 
@@ -83,14 +82,14 @@ fun SearchFilterSheet(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = AirbnbDarkText
+                        tint = AlendoDarkText
                     )
                 }
                 Text(
                     text = "Stays & Filters",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = AirbnbDarkText
+                    color = AlendoDarkText
                 )
                 TextButton(onClick = {
                     onSearchQueryChange("")
@@ -98,7 +97,7 @@ fun SearchFilterSheet(
                 }) {
                     Text(
                         text = "Clear all",
-                        color = AirbnbDarkText,
+                        color = AlendoDarkText,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -111,25 +110,25 @@ fun SearchFilterSheet(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchQueryChange,
-                placeholder = { Text("Search Malawi destination (e.g., Lilongwe, Mangochi)", color = AirbnbGrayText) },
+                placeholder = { Text("Search Malawi destination (e.g., Lilongwe, Mangochi)", color = AlendoGrayText) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Search",
-                        tint = AirbnbRed
+                        tint = AlendoBlue
                     )
                 },
                 trailingIcon = if (searchQuery.isNotEmpty()) {
                     {
                         IconButton(onClick = { onSearchQueryChange("") }) {
-                            Icon(imageVector = Icons.Default.Close, contentDescription = "Clear", tint = AirbnbGrayText)
+                            Icon(imageVector = Icons.Default.Close, contentDescription = "Clear", tint = AlendoGrayText)
                         }
                     }
                 } else null,
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AirbnbRed,
+                    focusedBorderColor = AlendoBlue,
                     unfocusedBorderColor = Color(0xFFDDDDDD)
                 ),
                 modifier = Modifier.fillMaxWidth()
@@ -142,7 +141,7 @@ fun SearchFilterSheet(
                 text = "Popular destinations",
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = AirbnbDarkText
+                color = AlendoDarkText
             )
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -155,20 +154,20 @@ fun SearchFilterSheet(
                         modifier = Modifier
                             .border(
                                 width = 1.dp,
-                                color = if (isSelected) AirbnbRed else Color(0xFFDDDDDD),
+                                color = if (isSelected) AlendoBlue else Color(0xFFDDDDDD),
                                 shape = RoundedCornerShape(20.dp)
                             )
                             .clickable {
                                 if (dest == "Anywhere") onSearchQueryChange("") else onSearchQueryChange(dest)
                             },
                         shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) AirbnbRed.copy(alpha = 0.1f) else Color.White
+                        color = if (isSelected) AlendoBlue.copy(alpha = 0.1f) else Color.White
                     ) {
                         Text(
                             text = dest,
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) AirbnbRed else AirbnbDarkText,
+                            color = if (isSelected) AlendoBlue else AlendoDarkText,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
                     }
@@ -188,12 +187,12 @@ fun SearchFilterSheet(
                         text = "Guests",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = AirbnbDarkText
+                        color = AlendoDarkText
                     )
                     Text(
                         text = "Ages 13 or above",
                         fontSize = 12.sp,
-                        color = AirbnbGrayText
+                        color = AlendoGrayText
                     )
                 }
 
@@ -211,7 +210,7 @@ fun SearchFilterSheet(
                         Icon(
                             imageVector = Icons.Default.Remove,
                             contentDescription = "Decrease",
-                            tint = if (guestCount > 1) AirbnbDarkText else Color.LightGray,
+                            tint = if (guestCount > 1) AlendoDarkText else Color.LightGray,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -220,7 +219,7 @@ fun SearchFilterSheet(
                         text = "$guestCount",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = AirbnbDarkText
+                        color = AlendoDarkText
                     )
 
                     Box(
@@ -233,7 +232,7 @@ fun SearchFilterSheet(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Increase",
-                            tint = AirbnbDarkText,
+                            tint = AlendoDarkText,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -248,7 +247,7 @@ fun SearchFilterSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AirbnbRed),
+                colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(

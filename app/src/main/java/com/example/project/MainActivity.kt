@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,11 +47,15 @@ import com.example.project.model.Listing
 import com.example.project.model.TripReservation
 import com.example.project.ui.components.SearchFilterSheet
 import com.example.project.ui.screens.ExploreScreen
+import com.example.project.ui.screens.HostListingsScreen
+import com.example.project.ui.screens.HostReservationsScreen
+import com.example.project.ui.screens.ListYourSpaceScreen
 import com.example.project.ui.screens.ListingDetailScreen
 import com.example.project.ui.screens.ProfileScreen
+import com.example.project.ui.screens.SignInSignUpScreen
 import com.example.project.ui.screens.WishlistsScreen
-import com.example.project.ui.theme.AirbnbGrayText
-import com.example.project.ui.theme.AirbnbRed
+import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 import com.example.project.ui.theme.ProjectTheme
 
 class MainActivity : ComponentActivity() {
@@ -56,7 +64,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjectTheme {
-                AirbnbApp()
+                AlendoHomeApp()
             }
         }
     }
@@ -64,13 +72,24 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AirbnbApp() {
+fun AlendoHomeApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var wishlistIds by remember { mutableStateOf(setOf("1", "2", "3", "5")) }
     var selectedCategoryId by remember { mutableStateOf("1") }
     var searchQuery by remember { mutableStateOf("") }
     var isFilterSheetOpen by remember { mutableStateOf(false) }
     var selectedListingDetail by remember { mutableStateOf<Listing?>(null) }
+    var isAuthScreenOpen by remember { mutableStateOf(false) }
+    var isListYourSpaceOpen by remember { mutableStateOf(false) }
+
+    // Listings feed state (allows users to list their space live)
+    var listingsFeed by remember { mutableStateOf(AirbnbSampleData.sampleListings) }
+
+    // Authentication & Role state (starts fresh logged out)
+    var isLoggedIn by remember { mutableStateOf(false) }
+    var userName by remember { mutableStateOf("") }
+    var userEmail by remember { mutableStateOf("") }
+    var userRole by remember { mutableStateOf("Guest") }
 
     var tripsList by remember { mutableStateOf(AirbnbSampleData.sampleTrips) }
 
@@ -79,12 +98,39 @@ fun AirbnbApp() {
     // Handle back button safely in Compose Previews and at runtime
     val backDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
     if (backDispatcherOwner != null) {
-        BackHandler(enabled = selectedListingDetail != null) {
-            selectedListingDetail = null
+        BackHandler(enabled = selectedListingDetail != null || isAuthScreenOpen || isListYourSpaceOpen) {
+            if (isAuthScreenOpen) {
+                isAuthScreenOpen = false
+            } else if (isListYourSpaceOpen) {
+                isListYourSpaceOpen = false
+            } else {
+                selectedListingDetail = null
+            }
         }
     }
 
-    if (selectedListingDetail != null) {
+    if (isAuthScreenOpen) {
+        SignInSignUpScreen(
+            onDismiss = { isAuthScreenOpen = false },
+            onSuccessfulAuth = { name, email, role ->
+                userName = name
+                userEmail = email
+                userRole = role
+                isLoggedIn = true
+                isAuthScreenOpen = false
+                selectedTab = 2 // Redirect to Profile page after login
+            }
+        )
+    } else if (isListYourSpaceOpen) {
+        ListYourSpaceScreen(
+            onBackClick = { isListYourSpaceOpen = false },
+            onListingSubmitted = { newListing ->
+                listingsFeed = listOf(newListing) + listingsFeed
+                isListYourSpaceOpen = false
+                selectedTab = 1 // Navigate to Listings tab for hosts
+            }
+        )
+    } else if (selectedListingDetail != null) {
         val currentListing = selectedListingDetail!!
         ListingDetailScreen(
             listing = currentListing,
@@ -122,23 +168,38 @@ fun AirbnbApp() {
                         containerColor = Color.White,
                         tonalElevation = 0.dp
                     ) {
-                        val navItems = listOf(
-                            Triple("Explore", Icons.Outlined.Search to Icons.Default.Search, 0),
-                            Triple("Wishlists", Icons.Outlined.FavoriteBorder to Icons.Default.Favorite, 1),
-                            Triple("Profile", Icons.Outlined.Person to Icons.Default.Person, 2)
-                        )
+                        val isHost = isLoggedIn && userRole.equals("Host", ignoreCase = true)
+                        val navItems = if (isHost) {
+                            listOf(
+                                Triple("Reservations", Icons.Outlined.DateRange to Icons.Default.DateRange, 0),
+                                Triple("Listings", Icons.Outlined.Home to Icons.Default.Home, 1),
+                                Triple("Profile", Icons.Outlined.Person to Icons.Default.Person, 2)
+                            )
+                        } else {
+                            listOf(
+                                Triple("Explore", Icons.Outlined.Search to Icons.Default.Search, 0),
+                                Triple("Wishlists", Icons.Outlined.FavoriteBorder to Icons.Default.Favorite, 1),
+                                Triple("Profile", Icons.Outlined.Person to Icons.Default.Person, 2)
+                            )
+                        }
 
                         navItems.forEach { (label, iconPair, index) ->
                             val isSelected = selectedTab == index
                             val (unselectedIcon, selectedIcon) = iconPair
                             NavigationBarItem(
                                 selected = isSelected,
-                                onClick = { selectedTab = index },
+                                onClick = {
+                                    if (index == 2 && !isLoggedIn) {
+                                        isAuthScreenOpen = true
+                                    } else {
+                                        selectedTab = index
+                                    }
+                                },
                                 icon = {
                                     Icon(
                                         imageVector = if (isSelected) selectedIcon else unselectedIcon,
                                         contentDescription = label,
-                                        tint = if (isSelected) AirbnbRed else AirbnbGrayText,
+                                        tint = if (isSelected) AlendoBlue else AlendoGrayText,
                                         modifier = Modifier.size(24.dp)
                                     )
                                 },
@@ -147,7 +208,7 @@ fun AirbnbApp() {
                                         text = label,
                                         fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) AirbnbRed else AirbnbGrayText
+                                        color = if (isSelected) AlendoBlue else AlendoGrayText
                                     )
                                 },
                                 colors = NavigationBarItemDefaults.colors(
@@ -160,10 +221,24 @@ fun AirbnbApp() {
             }
         ) { innerPadding ->
             val screenModifier = Modifier.padding(innerPadding)
+            val isHost = isLoggedIn && userRole.equals("Host", ignoreCase = true)
 
-            when (selectedTab) {
-                0 -> ExploreScreen(
-                    listings = AirbnbSampleData.sampleListings,
+            when {
+                isHost && selectedTab == 0 -> HostReservationsScreen(
+                    reservations = tripsList,
+                    modifier = screenModifier
+                )
+
+                isHost && selectedTab == 1 -> HostListingsScreen(
+                    listings = listingsFeed,
+                    onAddListingClick = { isListYourSpaceOpen = true },
+                    onListingClick = { listing -> selectedListingDetail = listing },
+                    onWishlistToggle = {},
+                    modifier = screenModifier
+                )
+
+                selectedTab == 0 -> ExploreScreen(
+                    listings = listingsFeed,
                     selectedCategoryId = selectedCategoryId,
                     searchQuery = searchQuery,
                     wishlistIds = wishlistIds,
@@ -183,8 +258,8 @@ fun AirbnbApp() {
                     modifier = screenModifier
                 )
 
-                1 -> WishlistsScreen(
-                    listings = AirbnbSampleData.sampleListings,
+                selectedTab == 1 -> WishlistsScreen(
+                    listings = listingsFeed,
                     wishlistIds = wishlistIds,
                     onWishlistToggle = { id ->
                         wishlistIds = if (wishlistIds.contains(id)) {
@@ -200,7 +275,19 @@ fun AirbnbApp() {
                     modifier = screenModifier
                 )
 
-                2 -> ProfileScreen(
+                else -> ProfileScreen(
+                    isLoggedIn = isLoggedIn,
+                    userName = userName,
+                    userEmail = userEmail,
+                    userRole = userRole,
+                    onLoginClick = { isAuthScreenOpen = true },
+                    onLogoutClick = {
+                        isLoggedIn = false
+                        userRole = "Guest"
+                        selectedTab = 0
+                    },
+                    onBecomeHostClick = { isAuthScreenOpen = true },
+                    onListYourSpaceClick = { isListYourSpaceOpen = true },
                     modifier = screenModifier
                 )
             }
@@ -221,8 +308,8 @@ fun AirbnbApp() {
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun AirbnbAppPreview() {
+fun AlendoHomeAppPreview() {
     ProjectTheme {
-        AirbnbApp()
+        AlendoHomeApp()
     }
 }
