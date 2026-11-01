@@ -2,7 +2,6 @@ package com.example.project.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,24 +24,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,15 +51,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.project.model.Listing
-import com.example.project.ui.theme.AlendoDarkText
-import com.example.project.ui.theme.AlendoGrayText
 import com.example.project.ui.theme.AlendoBlue
 import com.example.project.ui.theme.AlendoBorderGray
+import com.example.project.ui.theme.AlendoDarkText
+import com.example.project.ui.theme.AlendoGrayText
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -69,12 +68,15 @@ import java.util.Locale
 fun ListingDetailScreen(
     listing: Listing,
     isWishlisted: Boolean,
+    isLoggedIn: Boolean = false,
     onWishlistToggle: () -> Unit,
     onBackClick: () -> Unit,
+    onRequireLogin: () -> Unit = {},
     onReserveConfirmed: (Listing) -> Unit,
     onReportListing: (title: String, complaint: String) -> Unit = { _, _ -> },
 ) {
     var showReportDialog by remember { mutableStateOf(false) }
+    var showConfirmationDialog by remember { mutableStateOf(false) }
     var complaintReason by remember { mutableStateOf("") }
     var complaintSubmittedMessage by remember { mutableStateOf<String?>(null) }
 
@@ -110,7 +112,7 @@ fun ListingDetailScreen(
                     IconButton(
                         onClick = onBackClick,
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(38.dp)
                             .background(Color.White.copy(alpha = 0.9f), CircleShape)
                     ) {
                         Icon(
@@ -122,9 +124,23 @@ fun ListingDetailScreen(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         IconButton(
+                            onClick = { },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(Color.White.copy(alpha = 0.9f), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Share",
+                                tint = AlendoDarkText,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        IconButton(
                             onClick = onWishlistToggle,
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(38.dp)
                                 .background(Color.White.copy(alpha = 0.9f), CircleShape)
                         ) {
                             Icon(
@@ -138,26 +154,43 @@ fun ListingDetailScreen(
                 }
             }
 
+            // Body Content
             Column(modifier = Modifier.padding(20.dp)) {
-                // Title and Location Header
                 Text(
                     text = listing.title,
-                    fontSize = 22.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = AlendoDarkText
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = "${listing.maxGuests} guests · ${listing.bedrooms} bedrooms · ${listing.beds} beds · ${listing.baths} baths",
-                    fontSize = 14.sp,
-                    color = AlendoGrayText
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = AlendoDarkText,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${listing.rating} (${listing.reviewsCount} reviews)",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AlendoDarkText
+                    )
+                    Text(
+                        text = " · ${listing.location}",
+                        fontSize = 13.sp,
+                        color = AlendoGrayText
+                    )
+                }
 
-                Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = Color(0xFFEBEBEB))
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = Color(0xFFF0F0F0))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Host Info Row
                 Row(
@@ -169,15 +202,15 @@ fun ListingDetailScreen(
                             .background(AlendoBlue, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
+                        Text(
+                            text = listing.hostName.take(1).uppercase(),
+                            color = Color.White,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(14.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
 
                     Column {
                         Text(
@@ -187,98 +220,22 @@ fun ListingDetailScreen(
                             color = AlendoDarkText
                         )
                         Text(
-                            text = "Superhost · ${listing.hostRating} ★ Rating",
+                            text = "${listing.maxGuests} guests · ${listing.bedrooms} bedrooms · ${listing.beds} beds · ${listing.baths} baths",
                             fontSize = 13.sp,
                             color = AlendoGrayText
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = Color(0xFFEBEBEB))
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = Color(0xFFF0F0F0))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Key Highlights
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(
-                            imageVector = Icons.Default.Home,
-                            contentDescription = null,
-                            tint = AlendoDarkText,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                text = "Entire home",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = AlendoDarkText
-                            )
-                            Text(
-                                text = "You'll have the house to yourself.",
-                                fontSize = 13.sp,
-                                color = AlendoGrayText
-                            )
-                        }
-                    }
-
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = AlendoDarkText,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                text = "Self check-in",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = AlendoDarkText
-                            )
-                            Text(
-                                text = "Check yourself in with the keypad.",
-                                fontSize = 13.sp,
-                                color = AlendoGrayText
-                            )
-                        }
-                    }
-
-                    Row(verticalAlignment = Alignment.Top) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            tint = AlendoDarkText,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                text = "Great location",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = AlendoDarkText
-                            )
-                            Text(
-                                text = "95% of recent guests gave the location a 5-star rating.",
-                                fontSize = 13.sp,
-                                color = AlendoGrayText
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = Color(0xFFEBEBEB))
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // About this space
+                // Description
                 Text(
                     text = "About this space",
-                    fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
                     color = AlendoDarkText
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -286,18 +243,16 @@ fun ListingDetailScreen(
                     text = listing.description,
                     fontSize = 14.sp,
                     color = AlendoDarkText,
-                    lineHeight = 20.sp
+                    lineHeight = 22.sp
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
-                HorizontalDivider(color = Color(0xFFEBEBEB))
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Amenities
                 Text(
                     text = "What this place offers",
-                    fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
                     color = AlendoDarkText
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -308,26 +263,26 @@ fun ListingDetailScreen(
                 ) {
                     listing.amenities.forEach { amenity ->
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(8.dp),
                             color = Color(0xFFF7F7F7),
-                            border = BorderStroke(1.dp, Color(0xFFEEEEEE))
+                            border = BorderStroke(1.dp, AlendoBorderGray)
                         ) {
                             Text(
                                 text = amenity,
                                 fontSize = 13.sp,
-                                color = AlendoDarkText,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                color = AlendoDarkText,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                             )
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
-                HorizontalDivider(color = Color(0xFFEBEBEB))
+                HorizontalDivider(color = Color(0xFFF0F0F0))
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Report / Submit Complaint Section
+                // Safety / Report Link
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -339,14 +294,14 @@ fun ListingDetailScreen(
                         imageVector = Icons.Default.Info,
                         contentDescription = "Report",
                         tint = AlendoGrayText,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Report this listing or submit a complaint",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AlendoDarkText
+                        text = "Report this listing or host to alendoHome Admin",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = AlendoGrayText
                     )
                 }
 
@@ -354,38 +309,36 @@ fun ListingDetailScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = complaintSubmittedMessage!!,
-                        fontSize = 13.sp,
                         color = AlendoBlue,
-                        fontWeight = FontWeight.Medium
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
 
-        // Fixed Bottom Reservation Bar
-        val formattedPrice = NumberFormat.getNumberInstance(Locale.US).format(listing.pricePerNight)
-
+        // Bottom Sticky Reservation Bar
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .border(1.dp, Color(0xFFEBEBEB)),
+                .fillMaxWidth(),
             color = Color.White,
-            shadowElevation = 8.dp
+            shadowElevation = 8.dp,
+            border = BorderStroke(1.dp, Color(0xFFF0F0F0))
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            text = "MWK $formattedPrice",
+                            text = "MWK ${NumberFormat.getNumberInstance(Locale.US).format(listing.pricePerNight)}",
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp,
                             color = AlendoDarkText
                         )
                         Text(
@@ -404,7 +357,12 @@ fun ListingDetailScreen(
 
                 Button(
                     onClick = {
-                        onReserveConfirmed(listing)
+                        if (!isLoggedIn) {
+                            onRequireLogin()
+                        } else {
+                            onReserveConfirmed(listing)
+                            showConfirmationDialog = true
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                     shape = RoundedCornerShape(10.dp),
@@ -420,6 +378,67 @@ fun ListingDetailScreen(
                 }
             }
         }
+    }
+
+    // Reservation Confirmed Feedback Dialog
+    if (showConfirmationDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmationDialog = false },
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .background(Color(0xFFE8F5E9), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Success",
+                        tint = Color(0xFF2E7D32),
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            },
+            title = {
+                Text(
+                    text = "Reservation Confirmed!",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = AlendoDarkText
+                )
+            },
+            text = {
+                Column {
+                    Text(
+                        text = "Your booking for '${listing.title}' in ${listing.district} has been successfully sent to the host.",
+                        fontSize = 14.sp,
+                        color = AlendoDarkText,
+                        lineHeight = 20.sp
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Total Paid: MWK ${NumberFormat.getNumberInstance(Locale.US).format(listing.pricePerNight * 5)}",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AlendoBlue
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showConfirmationDialog = false
+                        onBackClick() // Return back after booking!
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Great, Thanks!", fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
+        )
     }
 
     // Submit Complaint Dialog
@@ -460,21 +479,28 @@ fun ListingDetailScreen(
                     onClick = {
                         if (complaintReason.isNotBlank()) {
                             onReportListing(listing.title, complaintReason)
-                            complaintSubmittedMessage = "Complaint submitted for review."
-                            complaintReason = ""
+                            complaintSubmittedMessage = "Thank you. Your complaint has been submitted to Admin."
                             showReportDialog = false
+                            complaintReason = ""
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue)
+                    colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Submit Complaint", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Submit", fontWeight = FontWeight.Bold, color = Color.White)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showReportDialog = false }) {
-                    Text("Cancel", color = AlendoGrayText)
+                OutlinedButton(
+                    onClick = { showReportDialog = false },
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, AlendoBorderGray)
+                ) {
+                    Text("Cancel", color = AlendoDarkText)
                 }
-            }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp)
         )
     }
 }

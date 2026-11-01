@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.QuerySnapshot
 import com.example.project.model.AirbnbSampleData
 import com.example.project.model.Listing
 import com.example.project.model.TripReservation
@@ -82,8 +86,149 @@ fun AlendoHomeApp() {
     var isAuthScreenOpen by remember { mutableStateOf(false) }
     var isListYourSpaceOpen by remember { mutableStateOf(false) }
 
-    // Listings feed state (allows users to list their space live)
-    var listingsFeed by remember { mutableStateOf(AirbnbSampleData.sampleListings) }
+    // Pure Firestore listings & reservations feed state
+    var listingsFeed by remember { mutableStateOf<List<Listing>>(emptyList()) }
+    var isLoadingListings by remember { mutableStateOf(true) }
+    var reservationsFeed by remember { mutableStateOf<List<TripReservation>>(AirbnbSampleData.sampleTrips) }
+
+    // Fetch live listings from Firestore in real-time with auto-seeding
+    LaunchedEffect(Unit) {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            db.collection("listings")
+                .addSnapshotListener { snapshot: QuerySnapshot?, error ->
+                    isLoadingListings = false
+                    if (error == null && snapshot != null) {
+                        if (snapshot.isEmpty) {
+                            val initialListings = listOf(
+                                hashMapOf(
+                                    "id" to "1",
+                                    "title" to "Area 10 Luxury Villa",
+                                    "location" to "Area 10, Lilongwe",
+                                    "pricePerNight" to 85000L,
+                                    "district" to "Lilongwe",
+                                    "description" to "Stunning modern villa in diplomatic area with solar backup, secure parking, and high-speed Wi-Fi.",
+                                    "imageUriString" to "",
+                                    "imageRes" to R.drawable.bedroom,
+                                    "hostName" to "Carlos Muleke",
+                                    "hostUserId" to "system_seed_1"
+                                ),
+                                hashMapOf(
+                                    "id" to "2",
+                                    "title" to "Cape Maclear Lakeview Beach Chalet",
+                                    "location" to "Cape Maclear, Mangochi",
+                                    "pricePerNight" to 120000L,
+                                    "district" to "Mangochi",
+                                    "description" to "Direct beach access on Lake Malawi with crystal clear waters, boat excursions, and fresh fish dining.",
+                                    "imageUriString" to "",
+                                    "imageRes" to R.drawable.mansion,
+                                    "hostName" to "Chikondi Banda",
+                                    "hostUserId" to "system_seed_2"
+                                ),
+                                hashMapOf(
+                                    "id" to "3",
+                                    "title" to "Soche Mountain View Retreat",
+                                    "location" to "Soche, Blantyre",
+                                    "pricePerNight" to 65000L,
+                                    "district" to "Blantyre",
+                                    "description" to "Cozy hilltop escape overlooking the commercial capital with lush gardens and cool breeze.",
+                                    "imageUriString" to "",
+                                    "imageRes" to R.drawable.backyard,
+                                    "hostName" to "Tiyamike Phiri",
+                                    "hostUserId" to "system_seed_3"
+                                )
+                            )
+                            for (item in initialListings) {
+                                db.collection("listings").document(item["id"] as String).set(item)
+                            }
+                        } else {
+                            val fetchedListings = snapshot.documents.mapNotNull { doc ->
+                                val id = doc.getString("id") ?: doc.id
+                                val title = doc.getString("title") ?: "Listing"
+                                val location = doc.getString("location") ?: "Malawi"
+                                val price = doc.getLong("pricePerNight")?.toInt() ?: 50000
+                                val district = doc.getString("district") ?: "Lilongwe"
+                                val description = doc.getString("description") ?: ""
+                                val imageUri = doc.getString("imageUriString")
+                                val hostName = doc.getString("hostName") ?: "Host"
+                                val hostUserId = doc.getString("hostUserId") ?: ""
+                                val imgRes = doc.getLong("imageRes")?.toInt() ?: R.drawable.bedroom
+
+                                Listing(
+                                    id = id,
+                                    title = title,
+                                    location = location,
+                                    distance = "Verified Host Listing",
+                                    dates = "Available Now",
+                                    pricePerNight = price,
+                                    rating = 5.0,
+                                    reviewsCount = 1,
+                                    isGuestFavorite = true,
+                                    category = "Trending",
+                                    description = description,
+                                    hostName = hostName,
+                                    hostRating = 5.0,
+                                    bedrooms = 1,
+                                    beds = 1,
+                                    baths = 1,
+                                    maxGuests = 2,
+                                    amenities = listOf("Wifi", "Solar Power", "Secure Parking"),
+                                    imageRes = imgRes,
+                                    imageUriString = imageUri.takeIf { !it.isNullOrBlank() },
+                                    imageSubtitle = "Host Verified Property",
+                                    district = district,
+                                    hostUserId = hostUserId
+                                )
+                            }
+                            listingsFeed = fetchedListings
+                        }
+                    }
+                }
+        } catch (_: Exception) {
+            isLoadingListings = false
+            listingsFeed = AirbnbSampleData.sampleListings
+        }
+    }
+
+    // Fetch live reservations from Firestore in real-time
+    LaunchedEffect(Unit) {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            db.collection("reservations")
+                .addSnapshotListener { snapshot: QuerySnapshot?, error ->
+                    if (error == null && snapshot != null && !snapshot.isEmpty) {
+                        val fetchedRes = snapshot.documents.mapNotNull { doc ->
+                            val id = doc.getString("id") ?: doc.id
+                            val title = doc.getString("listingTitle") ?: "Booking"
+                            val location = doc.getString("location") ?: "Malawi"
+                            val dates = doc.getString("dates") ?: "Upcoming"
+                            val price = doc.getLong("pricePaid")?.toInt() ?: 50000
+                            val imgRes = doc.getLong("imageRes")?.toInt() ?: R.drawable.bedroom
+                            val imageUri = doc.getString("imageUriString")
+                            val status = doc.getString("status") ?: "Confirmed"
+                            val hostUserId = doc.getString("hostUserId") ?: ""
+                            val guestName = doc.getString("guestName") ?: "Guest"
+
+                            TripReservation(
+                                id = id,
+                                listingTitle = title,
+                                location = location,
+                                dates = dates,
+                                pricePaid = price,
+                                imageRes = imgRes,
+                                imageUriString = imageUri.takeIf { !it.isNullOrBlank() },
+                                status = status,
+                                hostUserId = hostUserId,
+                                guestName = guestName
+                            )
+                        }
+                        if (fetchedRes.isNotEmpty()) {
+                            reservationsFeed = fetchedRes
+                        }
+                    }
+                }
+        } catch (_: Exception) {}
+    }
 
     // Authentication & Role state (starts fresh logged out)
     var isLoggedIn by remember { mutableStateOf(false) }
@@ -123,9 +268,10 @@ fun AlendoHomeApp() {
         )
     } else if (isListYourSpaceOpen) {
         ListYourSpaceScreen(
+            userEmail = userEmail,
+            userName = userName,
             onBackClick = { isListYourSpaceOpen = false },
-            onListingSubmitted = { newListing ->
-                listingsFeed = listOf(newListing) + listingsFeed
+            onListingSubmitted = { _ ->
                 isListYourSpaceOpen = false
                 selectedTab = 1 // Navigate to Listings tab for hosts
             }
@@ -135,6 +281,8 @@ fun AlendoHomeApp() {
         ListingDetailScreen(
             listing = currentListing,
             isWishlisted = wishlistIds.contains(currentListing.id),
+            isLoggedIn = isLoggedIn,
+            onRequireLogin = { isAuthScreenOpen = true },
             onWishlistToggle = {
                 wishlistIds = if (wishlistIds.contains(currentListing.id)) {
                     wishlistIds - currentListing.id
@@ -144,16 +292,40 @@ fun AlendoHomeApp() {
             },
             onBackClick = { selectedListingDetail = null },
             onReserveConfirmed = { listing ->
+                val resId = "res_${System.currentTimeMillis()}"
+                val activeGuestName = if (userName.isBlank()) "Guest Traveler" else userName
+                val activeHostUserId = listing.hostUserId.ifBlank { "system_seed_1" }
+
                 val newReservation = TripReservation(
-                    id = "t_${System.currentTimeMillis()}",
+                    id = resId,
                     listingTitle = listing.title,
                     location = listing.location,
                     dates = listing.dates,
                     pricePaid = listing.pricePerNight * 5,
                     imageRes = listing.imageRes,
-                    status = "Confirmed"
+                    imageUriString = listing.imageUriString,
+                    status = "Confirmed",
+                    hostUserId = activeHostUserId,
+                    guestName = activeGuestName
                 )
                 tripsList = listOf(newReservation) + tripsList
+
+                try {
+                    val db = FirebaseFirestore.getInstance()
+                    val reservationMap = hashMapOf(
+                        "id" to newReservation.id,
+                        "listingTitle" to newReservation.listingTitle,
+                        "location" to newReservation.location,
+                        "dates" to newReservation.dates,
+                        "pricePaid" to newReservation.pricePaid,
+                        "imageRes" to newReservation.imageRes,
+                        "imageUriString" to (newReservation.imageUriString ?: ""),
+                        "status" to newReservation.status,
+                        "hostUserId" to newReservation.hostUserId,
+                        "guestName" to newReservation.guestName
+                    )
+                    db.collection("reservations").document(resId).set(reservationMap)
+                } catch (_: Exception) {}
             }
         )
     } else {
@@ -222,15 +394,16 @@ fun AlendoHomeApp() {
         ) { innerPadding ->
             val screenModifier = Modifier.padding(innerPadding)
             val isHost = isLoggedIn && userRole.equals("Host", ignoreCase = true)
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
             when {
                 isHost && selectedTab == 0 -> HostReservationsScreen(
-                    reservations = tripsList,
+                    reservations = reservationsFeed.filter { it.hostUserId.equals(currentUserId, ignoreCase = true) },
                     modifier = screenModifier
                 )
 
                 isHost && selectedTab == 1 -> HostListingsScreen(
-                    listings = listingsFeed,
+                    listings = listingsFeed.filter { it.hostUserId.equals(currentUserId, ignoreCase = true) },
                     onAddListingClick = { isListYourSpaceOpen = true },
                     onListingClick = { listing -> selectedListingDetail = listing },
                     onWishlistToggle = {},
@@ -239,6 +412,7 @@ fun AlendoHomeApp() {
 
                 selectedTab == 0 -> ExploreScreen(
                     listings = listingsFeed,
+                    isLoading = isLoadingListings,
                     selectedCategoryId = selectedCategoryId,
                     searchQuery = searchQuery,
                     wishlistIds = wishlistIds,

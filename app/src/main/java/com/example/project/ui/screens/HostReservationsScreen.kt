@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -117,11 +118,12 @@ fun HostReservationsScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(70.dp)
+                                    .size(76.dp)
                                     .clip(RoundedCornerShape(12.dp))
                             ) {
+                                val activeModel: Any = reservation.imageUriString.takeIf { !it.isNullOrBlank() } ?: reservation.imageRes
                                 AsyncImage(
-                                    model = reservation.imageRes,
+                                    model = activeModel,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
@@ -131,21 +133,55 @@ fun HostReservationsScreen(
                             Spacer(modifier = Modifier.width(16.dp))
 
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = reservation.listingTitle,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    color = AlendoDarkText
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = reservation.listingTitle,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp,
+                                        color = AlendoDarkText,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = Color(0xFFE8F5E9)
+                                    ) {
+                                        Text(
+                                            text = reservation.status,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFF2E7D32),
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+
                                 Spacer(modifier = Modifier.height(2.dp))
+
+                                if (reservation.guestName.isNotBlank()) {
+                                    Text(
+                                        text = "Guest: ${reservation.guestName}",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = AlendoDarkText
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                }
+
                                 Text(
                                     text = "Dates: ${reservation.dates}",
                                     fontSize = 12.sp,
                                     color = AlendoGrayText
                                 )
+
                                 Spacer(modifier = Modifier.height(2.dp))
+
                                 Text(
-                                    text = "Earnings: MWK ${NumberFormat.getNumberInstance(Locale.US).format(reservation.pricePaid)}",
+                                    text = "Payout: MWK ${NumberFormat.getNumberInstance(Locale.US).format(reservation.pricePaid)}",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = AlendoBlue

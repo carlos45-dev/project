@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,10 +38,12 @@ import com.example.project.ui.components.CategoryRow
 import com.example.project.ui.components.ListingCard
 import com.example.project.ui.theme.AlendoDarkText
 import com.example.project.ui.theme.AlendoGrayText
+import com.example.project.ui.theme.AlendoBlue
 
 @Composable
 fun ExploreScreen(
     listings: List<Listing>,
+    isLoading: Boolean,
     selectedCategoryId: String,
     searchQuery: String,
     wishlistIds: Set<String>,
@@ -51,16 +54,16 @@ fun ExploreScreen(
     onListingClick: (Listing) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val lilongweListings = listings.filter { it.district.equals("Lilongwe", ignoreCase = true) }
-    val lakeListings = listings.filter { it.district.equals("Mangochi", ignoreCase = true) || it.district.equals("Nkhata Bay", ignoreCase = true) }
-    val blantyreListings = listings.filter { it.district.equals("Blantyre", ignoreCase = true) || it.district.equals("Zomba", ignoreCase = true) }
+    // Group listings dynamically by district from Firestore API data
+    val districtMap = listings.groupBy { it.district.ifBlank { "Malawi Stays" } }
 
     // Search or Filter override
     val searchFilteredListings = if (searchQuery.isNotBlank()) {
         listings.filter { listing ->
             listing.location.contains(searchQuery, ignoreCase = true) ||
                     listing.title.contains(searchQuery, ignoreCase = true) ||
-                    listing.description.contains(searchQuery, ignoreCase = true)
+                    listing.description.contains(searchQuery, ignoreCase = true) ||
+                    listing.district.contains(searchQuery, ignoreCase = true)
         }
     } else null
 
@@ -77,7 +80,7 @@ fun ExploreScreen(
             onFilterClick = onFilterClick
         )
 
-        // Categories horizontal tab bar ("All", "District")
+        // Categories horizontal tab bar
         CategoryRow(
             selectedCategoryId = selectedCategoryId,
             onCategorySelected = onCategorySelected
@@ -116,77 +119,54 @@ fun ExploreScreen(
                 }
             }
         } else {
-            // Main Sectioned Malawi Explore Screen
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                // Section 1: Homes in Lilongwe
-                item {
-                    SectionHeader(
-                        title = "Homes in Lilongwe",
-                        subtitle = "Malawi's capital with broad avenues"
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(lilongweListings, key = { it.id }) { listing ->
-                            ListingCard(
-                                listing = listing,
-                                isWishlisted = wishlistIds.contains(listing.id),
-                                onWishlistToggle = { onWishlistToggle(listing.id) },
-                                onClick = { onListingClick(listing) },
-                                modifier = Modifier.width(220.dp)
-                            )
-                        }
+            // Main Dynamically Generated District Sections from Firestore API
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = AlendoBlue)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Loading stays across Malawi...",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = AlendoGrayText
+                        )
                     }
                 }
-
-                // Section 2: Lake Malawi Getaways
-                item {
-                    SectionHeader(
-                        title = "Lake Malawi Stays",
-                        subtitle = "Golden beaches & turquoise waters"
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(lakeListings, key = { it.id }) { listing ->
-                            ListingCard(
-                                listing = listing,
-                                isWishlisted = wishlistIds.contains(listing.id),
-                                onWishlistToggle = { onWishlistToggle(listing.id) },
-                                onClick = { onListingClick(listing) },
-                                modifier = Modifier.width(220.dp)
-                            )
-                        }
-                    }
-                }
-
-                // Section 3: Stay in Blantyre & Zomba
-                item {
-                    SectionHeader(
-                        title = "Stay in Blantyre & Zomba",
-                        subtitle = "Malawi's commercial hub and green hills"
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(blantyreListings, key = { it.id }) { listing ->
-                            ListingCard(
-                                listing = listing,
-                                isWishlisted = wishlistIds.contains(listing.id),
-                                onWishlistToggle = { onWishlistToggle(listing.id) },
-                                onClick = { onListingClick(listing) },
-                                modifier = Modifier.width(220.dp)
-                            )
+            } else if (listings.isEmpty()) {
+                EmptyState()
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    districtMap.forEach { (district, districtListings) ->
+                        if (districtListings.isNotEmpty()) {
+                            item {
+                                SectionHeader(
+                                    title = "Stays in $district",
+                                    subtitle = "Explore verified properties across $district"
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 20.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    items(districtListings, key = { it.id }) { listing ->
+                                        ListingCard(
+                                            listing = listing,
+                                            isWishlisted = wishlistIds.contains(listing.id),
+                                            onWishlistToggle = { onWishlistToggle(listing.id) },
+                                            onClick = { onListingClick(listing) },
+                                            modifier = Modifier.width(220.dp)
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

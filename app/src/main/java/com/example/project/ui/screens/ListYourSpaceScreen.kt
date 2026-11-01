@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -59,6 +60,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import com.example.project.R
 import com.example.project.model.Listing
 import com.example.project.ui.theme.AlendoBlue
@@ -69,6 +72,8 @@ import com.example.project.ui.theme.AlendoGrayText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListYourSpaceScreen(
+    userEmail: String,
+    userName: String,
     onBackClick: () -> Unit,
     onListingSubmitted: (Listing) -> Unit,
     modifier: Modifier = Modifier,
@@ -88,6 +93,8 @@ fun ListYourSpaceScreen(
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var selectedPresetRes by remember { mutableIntStateOf(R.drawable.bedroom) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var isUploading by remember { mutableStateOf(false) }
+    var uploadStatusText by remember { mutableStateOf("Saving listing to Firestore...") }
 
     // Device Gallery Photo Picker Launcher
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -169,7 +176,7 @@ fun ListYourSpaceScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Share your property with travelers visiting Malawi and start earning extra income.",
+                        text = "Share your property with travelers visiting Malawi and save securely to Firestore.",
                         fontSize = 13.sp,
                         color = AlendoGrayText
                     )
@@ -291,7 +298,7 @@ fun ListYourSpaceScreen(
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // ----------------------------------------------------
-                    // ACTUAL PROPERTY PHOTO UPLOAD & PREVIEW SECTION
+                    // PROPERTY PHOTO UPLOAD SECTION
                     // ----------------------------------------------------
                     Text(
                         text = "Property Photo",
@@ -301,7 +308,7 @@ fun ListYourSpaceScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Upload a photo from your device gallery or pick from sample photos.",
+                        text = "Upload a photo from your device gallery and save to Firestore.",
                         fontSize = 12.sp,
                         color = AlendoGrayText
                     )
@@ -327,7 +334,6 @@ fun ListYourSpaceScreen(
                             modifier = Modifier.fillMaxSize()
                         )
 
-                        // Top right indicator or remove button if uploaded from gallery
                         if (selectedImageUri != null) {
                             IconButton(
                                 onClick = { selectedImageUri = null },
@@ -345,7 +351,6 @@ fun ListYourSpaceScreen(
                             }
                         }
 
-                        // Bottom Overlay Banner for Uploading
                         Surface(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -363,7 +368,7 @@ fun ListYourSpaceScreen(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = if (selectedImageUri != null) "✓ Photo Uploaded · Tap to Change" else "📷 Upload Photo from Gallery",
+                                    text = if (selectedImageUri != null) "✓ Photo Selected · Tap to Change" else "📷 Upload Photo from Device Gallery",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
                                     color = AlendoBlue
@@ -382,7 +387,7 @@ fun ListYourSpaceScreen(
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Visual Photo Thumbnails Row (Actual Image Thumbnails)
+                    // Visual Photo Thumbnails Row
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -433,9 +438,9 @@ fun ListYourSpaceScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = errorMessage!!,
-                            color = AlendoBlue,
+                            color = Color(0xFFC62828),
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
 
@@ -446,7 +451,16 @@ fun ListYourSpaceScreen(
                             if (title.isBlank() || location.isBlank() || pricePerNight.isBlank() || description.isBlank()) {
                                 errorMessage = "Please fill in all required fields."
                             } else {
+                                isUploading = true
+                                uploadStatusText = "Saving listing to Firestore..."
+                                errorMessage = null
                                 val priceInt = pricePerNight.toIntOrNull() ?: 50000
+
+                                val imageUrl = selectedImageUri?.toString()
+                                val activeHostName = if (userName.isBlank()) "Host" else userName
+                                val activeHostEmail = if (userEmail.isBlank()) "host@alendohome.com" else userEmail
+                                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: "user_${System.currentTimeMillis()}"
+
                                 val newListing = Listing(
                                     id = "user_${System.currentTimeMillis()}",
                                     title = title,
@@ -459,7 +473,7 @@ fun ListYourSpaceScreen(
                                     isGuestFavorite = true,
                                     category = category,
                                     description = description,
-                                    hostName = "Carlos Muleke",
+                                    hostName = activeHostName,
                                     hostRating = 5.0,
                                     bedrooms = bedrooms.toIntOrNull() ?: 1,
                                     beds = beds.toIntOrNull() ?: 1,
@@ -467,25 +481,69 @@ fun ListYourSpaceScreen(
                                     maxGuests = maxGuests.toIntOrNull() ?: 2,
                                     amenities = listOf("Wifi", "Solar Power", "Secure Parking"),
                                     imageRes = selectedPresetRes,
-                                    imageUriString = selectedImageUri?.toString(),
+                                    imageUriString = imageUrl,
                                     imageSubtitle = "Host Verified Property",
-                                    district = district
+                                    district = district,
+                                    hostEmail = activeHostEmail,
+                                    hostUserId = currentUserId
                                 )
-                                onListingSubmitted(newListing)
+
+                                // Save to Firestore with hostUserId tagging
+                                try {
+                                    val db = FirebaseFirestore.getInstance()
+                                    val listingMap = hashMapOf(
+                                        "id" to newListing.id,
+                                        "title" to newListing.title,
+                                        "location" to newListing.location,
+                                        "pricePerNight" to newListing.pricePerNight,
+                                        "district" to newListing.district,
+                                        "description" to newListing.description,
+                                        "imageUriString" to (newListing.imageUriString ?: ""),
+                                        "hostName" to newListing.hostName,
+                                        "hostEmail" to newListing.hostEmail,
+                                        "hostUserId" to newListing.hostUserId,
+                                        "imageRes" to newListing.imageRes
+                                    )
+                                    db.collection("listings").document(newListing.id)
+                                        .set(listingMap)
+                                        .addOnSuccessListener {
+                                            isUploading = false
+                                            onListingSubmitted(newListing)
+                                        }
+                                        .addOnFailureListener { e: Exception ->
+                                            isUploading = false
+                                            errorMessage = "Firestore upload failed: ${e.localizedMessage}"
+                                        }
+                                } catch (e: Exception) {
+                                    isUploading = false
+                                    errorMessage = "Firestore error: ${e.localizedMessage}"
+                                }
                             }
                         },
+                        enabled = !isUploading,
                         colors = ButtonDefaults.buttonColors(containerColor = AlendoBlue),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)
                     ) {
-                        Text(
-                            text = "Publish Listing",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = Color.White
-                        )
+                        if (isUploading) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                CircularProgressIndicator(color = Color.White, modifier = Modifier.size(22.dp))
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(text = uploadStatusText, fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                        } else {
+                            Text(
+                                text = "Publish Listing",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }

@@ -23,6 +23,7 @@ class ExploreAndDistrictSearchTest {
             ProjectTheme {
                 ExploreScreen(
                     listings = AirbnbSampleData.sampleListings,
+                    isLoading = false,
                     selectedCategoryId = "1",
                     searchQuery = "",
                     wishlistIds = emptySet(),
@@ -36,7 +37,29 @@ class ExploreAndDistrictSearchTest {
         }
 
         composeTestRule.onNodeWithText("Start your search").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Homes in Lilongwe").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Lake Malawi Stays").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Stays in Lilongwe").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Stays in Mangochi").assertIsDisplayed()
+    }
+
+    @Test
+    fun testExploreScreenDisplaysLoadingState() {
+        composeTestRule.setContent {
+            ProjectTheme {
+                ExploreScreen(
+                    listings = emptyList(),
+                    isLoading = true,
+                    selectedCategoryId = "1",
+                    searchQuery = "",
+                    wishlistIds = emptySet(),
+                    onCategorySelected = {},
+                    onSearchBarClick = {},
+                    onFilterClick = {},
+                    onWishlistToggle = {},
+                    onListingClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Loading stays across Malawi...").assertIsDisplayed()
     }
 }

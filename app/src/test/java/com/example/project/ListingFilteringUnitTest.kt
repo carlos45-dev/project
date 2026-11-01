@@ -41,4 +41,22 @@ class ListingFilteringUnitTest {
         assertTrue(districts.contains("Mangochi"))
         assertTrue(districts.contains("Blantyre"))
     }
+
+    @Test
+    fun testHostUserIdIsolationFiltering() {
+        val hostAId = "host_uid_A"
+        val hostBId = "host_uid_B"
+
+        val sampleFeed = listOf(
+            AirbnbSampleData.sampleListings[0].copy(hostUserId = hostAId),
+            AirbnbSampleData.sampleListings[1].copy(hostUserId = hostBId),
+            AirbnbSampleData.sampleListings[2].copy(hostUserId = hostAId)
+        )
+
+        val hostAListings = sampleFeed.filter { it.hostUserId.equals(hostAId, ignoreCase = true) }
+        val hostBListings = sampleFeed.filter { it.hostUserId.equals(hostBId, ignoreCase = true) }
+
+        assertEquals(2, hostAListings.size)
+        assertEquals(1, hostBListings.size)
+    }
 }

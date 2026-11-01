@@ -39,7 +39,9 @@ data class Listing(
     @DrawableRes val imageRes: Int,
     val imageSubtitle: String = "Lake & Mountain Views",
     val district: String = "Lilongwe",
-    val imageUriString: String? = null
+    val imageUriString: String? = null,
+    val hostEmail: String = "",
+    val hostUserId: String = ""
 )
 
 data class TripReservation(
@@ -49,7 +51,10 @@ data class TripReservation(
     val dates: String,
     val pricePaid: Int,
     @DrawableRes val imageRes: Int,
-    val status: String = "Upcoming"
+    val imageUriString: String? = null,
+    val status: String = "Upcoming",
+    val hostUserId: String = "",
+    val guestName: String = ""
 )
 
 data class ChatMessage(
