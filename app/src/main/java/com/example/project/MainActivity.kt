@@ -199,6 +199,7 @@ fun AlendoHomeApp() {
                     if (error == null && snapshot != null && !snapshot.isEmpty) {
                         val fetchedRes = snapshot.documents.mapNotNull { doc ->
                             val id = doc.getString("id") ?: doc.id
+                            val listingId = doc.getString("listingId") ?: ""
                             val title = doc.getString("listingTitle") ?: "Booking"
                             val location = doc.getString("location") ?: "Malawi"
                             val dates = doc.getString("dates") ?: "Upcoming"
@@ -208,9 +209,11 @@ fun AlendoHomeApp() {
                             val status = doc.getString("status") ?: "Confirmed"
                             val hostUserId = doc.getString("hostUserId") ?: ""
                             val guestName = doc.getString("guestName") ?: "Guest"
+                            val guestUserId = doc.getString("guestUserId") ?: ""
 
                             TripReservation(
                                 id = id,
+                                listingId = listingId,
                                 listingTitle = title,
                                 location = location,
                                 dates = dates,
@@ -219,7 +222,8 @@ fun AlendoHomeApp() {
                                 imageUriString = imageUri.takeIf { !it.isNullOrBlank() },
                                 status = status,
                                 hostUserId = hostUserId,
-                                guestName = guestName
+                                guestName = guestName,
+                                guestUserId = guestUserId
                             )
                         }
                         if (fetchedRes.isNotEmpty()) {
@@ -295,9 +299,11 @@ fun AlendoHomeApp() {
                 val resId = "res_${System.currentTimeMillis()}"
                 val activeGuestName = if (userName.isBlank()) "Guest Traveler" else userName
                 val activeHostUserId = listing.hostUserId.ifBlank { "system_seed_1" }
+                val currentGuestUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
                 val newReservation = TripReservation(
                     id = resId,
+                    listingId = listing.id,
                     listingTitle = listing.title,
                     location = listing.location,
                     dates = listing.dates,
@@ -306,7 +312,8 @@ fun AlendoHomeApp() {
                     imageUriString = listing.imageUriString,
                     status = "Confirmed",
                     hostUserId = activeHostUserId,
-                    guestName = activeGuestName
+                    guestName = activeGuestName,
+                    guestUserId = currentGuestUserId
                 )
                 tripsList = listOf(newReservation) + tripsList
 
@@ -314,6 +321,8 @@ fun AlendoHomeApp() {
                     val db = FirebaseFirestore.getInstance()
                     val reservationMap = hashMapOf(
                         "id" to newReservation.id,
+                        "listingId" to newReservation.listingId,
+                        "hostUserId" to newReservation.hostUserId,
                         "listingTitle" to newReservation.listingTitle,
                         "location" to newReservation.location,
                         "dates" to newReservation.dates,
@@ -321,8 +330,9 @@ fun AlendoHomeApp() {
                         "imageRes" to newReservation.imageRes,
                         "imageUriString" to (newReservation.imageUriString ?: ""),
                         "status" to newReservation.status,
-                        "hostUserId" to newReservation.hostUserId,
-                        "guestName" to newReservation.guestName
+                        "guestName" to newReservation.guestName,
+                        "guestUserId" to newReservation.guestUserId,
+                        "timestamp" to System.currentTimeMillis()
                     )
                     db.collection("reservations").document(resId).set(reservationMap)
                 } catch (_: Exception) {}
@@ -398,7 +408,10 @@ fun AlendoHomeApp() {
 
             when {
                 isHost && selectedTab == 0 -> HostReservationsScreen(
-                    reservations = reservationsFeed.filter { it.hostUserId.equals(currentUserId, ignoreCase = true) },
+                    reservations = reservationsFeed.filter { reservation ->
+                        reservation.hostUserId.equals(currentUserId, ignoreCase = true) ||
+                                (currentUserId.isBlank() && reservation.hostUserId == "system_seed_1")
+                    },
                     modifier = screenModifier
                 )
 

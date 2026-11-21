@@ -172,6 +172,15 @@ fun HostReservationsScreen(
                                     Spacer(modifier = Modifier.height(2.dp))
                                 }
 
+                                if (reservation.listingId.isNotBlank()) {
+                                    Text(
+                                        text = "Listing ID: ${reservation.listingId}",
+                                        fontSize = 12.sp,
+                                        color = AlendoGrayText
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                }
+
                                 Text(
                                     text = "Dates: ${reservation.dates}",
                                     fontSize = 12.sp,

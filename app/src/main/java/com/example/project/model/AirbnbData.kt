@@ -46,6 +46,7 @@ data class Listing(
 
 data class TripReservation(
     val id: String,
+    val listingId: String = "",
     val listingTitle: String,
     val location: String,
     val dates: String,
@@ -54,7 +55,8 @@ data class TripReservation(
     val imageUriString: String? = null,
     val status: String = "Upcoming",
     val hostUserId: String = "",
-    val guestName: String = ""
+    val guestName: String = "",
+    val guestUserId: String = ""
 )
 
 data class ChatMessage(
@@ -250,21 +252,27 @@ object AirbnbSampleData {
     val sampleTrips = listOf(
         TripReservation(
             id = "t1",
+            listingId = "1",
             listingTitle = "Room in Lilongwe",
             location = "Area 10, Lilongwe",
             dates = "Nov 12 – 17, 2026",
             pricePaid = 110000,
             imageRes = R.drawable.bedroom,
-            status = "Confirmed"
+            status = "Confirmed",
+            hostUserId = "system_seed_1",
+            guestName = "Carlos Muleke"
         ),
         TripReservation(
             id = "t2",
+            listingId = "4",
             listingTitle = "Lakeside Cottage in Cape Maclear",
             location = "Cape Maclear, Mangochi",
             dates = "Dec 20 – 25, 2026",
             pricePaid = 190000,
             imageRes = R.drawable.bedroom2,
-            status = "Upcoming"
+            status = "Upcoming",
+            hostUserId = "system_seed_2",
+            guestName = "Guest Traveler"
         )
     )
 

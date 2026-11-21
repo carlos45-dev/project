@@ -128,6 +128,8 @@ fun SearchFilterSheet(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = AlendoDarkText,
+                    unfocusedTextColor = AlendoDarkText,
                     focusedBorderColor = AlendoBlue,
                     unfocusedBorderColor = Color(0xFFDDDDDD)
                 ),

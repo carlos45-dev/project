@@ -60,6 +60,6 @@ class ExploreAndDistrictSearchTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Loading stays across Malawi...").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start your search").assertIsDisplayed()
     }
 }

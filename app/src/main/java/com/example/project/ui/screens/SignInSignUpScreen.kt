@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.FirebaseApp
@@ -65,6 +68,7 @@ fun SignInSignUpScreen(
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var isPasswordVisible by remember { mutableStateOf(false) }
     var selectedRole by remember { mutableStateOf("Guest") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(false) }
@@ -204,8 +208,13 @@ fun SignInSignUpScreen(
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = AlendoDarkText,
+                        unfocusedTextColor = AlendoDarkText,
                         focusedBorderColor = AlendoDarkText,
-                        unfocusedBorderColor = AlendoBorderGray
+                        unfocusedBorderColor = AlendoBorderGray,
+                        focusedLabelColor = AlendoDarkText,
+                        unfocusedLabelColor = AlendoGrayText,
+                        cursorColor = AlendoDarkText
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -220,8 +229,13 @@ fun SignInSignUpScreen(
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = AlendoDarkText,
+                    unfocusedTextColor = AlendoDarkText,
                     focusedBorderColor = AlendoDarkText,
-                    unfocusedBorderColor = AlendoBorderGray
+                    unfocusedBorderColor = AlendoBorderGray,
+                    focusedLabelColor = AlendoDarkText,
+                    unfocusedLabelColor = AlendoGrayText,
+                    cursorColor = AlendoDarkText
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -231,15 +245,29 @@ fun SignInSignUpScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it; errorMessage = null },
-                label = { Text("Password (min 6 characters)") },
+                label = { Text("Password") },
                 leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = AlendoGrayText) },
-                visualTransformation = PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                        Icon(
+                            imageVector = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = if (isPasswordVisible) "Hide password" else "Show password",
+                            tint = AlendoGrayText
+                        )
+                    }
+                },
+                visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = AlendoDarkText,
+                    unfocusedTextColor = AlendoDarkText,
                     focusedBorderColor = AlendoDarkText,
-                    unfocusedBorderColor = AlendoBorderGray
+                    unfocusedBorderColor = AlendoBorderGray,
+                    focusedLabelColor = AlendoDarkText,
+                    unfocusedLabelColor = AlendoGrayText,
+                    cursorColor = AlendoDarkText
                 ),
                 modifier = Modifier.fillMaxWidth()
             )

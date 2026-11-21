@@ -125,16 +125,7 @@ fun ExploreScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = AlendoBlue)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Loading stays across Malawi...",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AlendoGrayText
-                        )
-                    }
+                    CircularProgressIndicator(color = AlendoBlue)
                 }
             } else if (listings.isEmpty()) {
                 EmptyState()
